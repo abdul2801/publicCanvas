@@ -1,0 +1,86 @@
+<div class="min-h-screen w-full flex flex-col items-center justify-center bg-[#fcfcfc] p-6 md:p-12">
+  <div class="w-full max-w-5xl animate-in fade-in slide-in-from-bottom-4 duration-1000">
+    <header class="mb-20 text-center">
+      <h1 class="text-6xl font-extralight tracking-tighter text-[#111] mb-6">Public Canvas</h1>
+      <p class="text-[#888] font-light text-xl tracking-wide">An anonymous space to share anything.</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+      <!-- Create Section -->
+      <div class="bg-white p-12 rounded-[2rem] border border-[#f0f0f0] shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+        <h2 class="text-sm uppercase tracking-[0.2em] font-semibold mb-8 text-[#aaa]">New Canvas</h2>
+        <%= form_with model: Board.new, url: whiteboards_path, class: "space-y-6" do |f| %>
+          <div>
+            <%= f.text_field :name, placeholder: "Board name", class: "w-full bg-[#fcfcfc] border-b border-[#eee] py-4 focus:border-[#111] outline-none transition-all text-2xl font-light placeholder:text-[#ccc]" %>
+          </div>
+          <div class="pt-4">
+            <%= f.submit "Create Board", class: "w-full bg-[#111] hover:bg-[#000] text-white font-light py-5 rounded-2xl transition-all cursor-pointer active:scale-[0.98] text-lg" %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- List Section -->
+      <div class="space-y-8" data-controller="dashboard-search">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-sm uppercase tracking-[0.2em] font-semibold text-[#aaa]">Recent Boards</h2>
+          <div class="relative group">
+            <input 
+              type="text" 
+              data-dashboard-search-target="input" 
+              data-action="input->dashboard-search#filter" 
+              placeholder="Search..." 
+              class="bg-transparent border-b border-[#eee] py-1 px-2 text-sm font-light focus:border-[#111] outline-none transition-all w-32 focus:w-48 placeholder:text-[#ccc]"
+            >
+            <div class="absolute right-2 top-1.5 text-[#ccc] group-focus-within:text-[#111] transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 h-[45vh] overflow-y-auto pr-4 custom-scrollbar">
+          <% if @boards.any? %>
+            <div class="contents" data-dashboard-search-target="list">
+              <% @boards.each do |board| %>
+                <%= link_to whiteboard_path(board), 
+                    class: "group flex items-center justify-between bg-white hover:bg-[#fafafa] border border-[#f0f0f0] rounded-2xl p-6 transition-all hover:border-[#eee]",
+                    data: { 
+                      dashboard_search_target: "board",
+                      board_name: board.name 
+                    } do %>
+                  <div class="flex flex-col">
+                    <h3 class="text-xl font-light text-[#222] group-hover:text-[#000] transition-colors"><%= board.name %></h3>
+                    <span class="text-[10px] text-[#bbb] font-medium uppercase tracking-widest mt-1"><%= board.slug %></span>
+                  </div>
+                  <div class="text-[#eee] group-hover:text-[#111] transition-all transform group-hover:translate-x-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="py-16 text-center bg-[#fafafa] rounded-[2rem] border border-dashed border-[#eee] h-full flex items-center justify-center">
+              <p class="text-[#ccc] font-light italic">No active canvases found.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slide-in-from-bottom-4 { from { transform: translateY(1rem); } to { transform: translateY(0); } }
+  .animate-in { animation: fade-in 1s ease-out, slide-in-from-bottom-4 1s ease-out; }
+  
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 2px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #eee;
+    border-radius: 10px;
+  }
+</style>
